@@ -15,7 +15,7 @@ jobs:
       - name: Download and unpack site ZIP
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name || 'v1' }}
+          TAG: ${{ github.event.release.tag_name || 'v2' }}
         run: |
           mkdir -p /tmp/in /tmp/site
           gh release download "$TAG" --pattern '*.zip' --dir /tmp/in
@@ -27,9 +27,10 @@ jobs:
             test -n "$index_file"
             src_dir=$(dirname "$index_file")
           fi
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
           cp -a "$src_dir"/. ./
           git checkout -- .github 2>/dev/null || true
-          rm -f garden-hosting-dist.zip
+          rm -f garden-hosting-dist.zip garden-hosting-dist-v2.zip
       - name: Commit site files
         run: |
           git config user.name "github-actions[bot]"
